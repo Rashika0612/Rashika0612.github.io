@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rashika Rai — Astrophysicist</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --void:#04070F;
+  --deep:#080D1A;
+  --surface:#0C1225;
+  --card:#101830;
+  --border:rgba(120,160,255,0.12);
+  --border-bright:rgba(120,160,255,0.25);
+  --star:#E8F0FF;
+  --muted:#7A8AAA;
+  --faint:#3A4A6A;
+  --nebula:#A78BFA;
+  --nebula-dim:#4C3A8A;
+  --pulse:#60A5FA;
+  --pulse-dim:#1E3A6A;
+  --gold:#F59E0B;
+  --teal:#2DD4BF;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Space Grotesk',system-ui,sans-serif;
+}
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);background:var(--void);color:var(--star);font-size:15px;line-height:1.75;overflow-x:hidden;}
+
+/* STARFIELD CANVAS */
+#stars{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+
+/* everything above canvas */
+nav,main,footer{position:relative;z-index:1;}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(4,7,15,0.85);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 3rem;height:56px;
+}
+.nav-name{font-family:var(--serif);font-size:18px;font-weight:300;letter-spacing:0.05em;color:var(--star);text-decoration:none;}
+.nav-name span{color:var(--nebula);}
+.nav-links{display:flex;gap:2.2rem;list-style:none;}
+.nav-links a{font-size:12px;font-weight:400;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color 0.2s;}
+.nav-links a:hover{color:var(--pulse);}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  max-width:1000px;margin:0 auto;
+  padding:100px 3rem 4rem;
+  display:grid;grid-template-columns:1fr 260px;gap:5rem;align-items:center;
+}
+.hero-eyebrow{
+  font-size:11px;font-weight:400;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--pulse);margin-bottom:1.4rem;
+  display:flex;align-items:center;gap:10px;
+}
+.hero-eyebrow::before{content:'';display:block;width:32px;height:1px;background:var(--pulse);}
+.hero h1{
+  font-family:var(--serif);font-size:clamp(2.8rem,5vw,4.2rem);
+  font-weight:300;line-height:1.1;
+  color:var(--star);margin-bottom:0.3rem;
+}
+.hero h1 em{font-style:italic;color:var(--nebula);}
+.hero-sub{
+  font-family:var(--serif);font-size:clamp(1.1rem,2vw,1.4rem);
+  font-weight:300;font-style:italic;color:var(--muted);
+  margin-bottom:1.6rem;letter-spacing:0.02em;
+}
+.hero-bio{font-size:14.5px;color:var(--muted);line-height:1.85;max-width:540px;margin-bottom:2.2rem;}
+.hero-links{display:flex;gap:10px;flex-wrap:wrap;}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 22px;border-radius:2px;
+  font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;
+  text-decoration:none;transition:all 0.25s;font-family:var(--sans);
+}
+.btn-primary{
+  background:transparent;
+  border:1px solid var(--nebula);
+  color:var(--nebula);
+}
+.btn-primary:hover{background:rgba(167,139,250,0.12);}
+.btn-ghost{
+  border:1px solid var(--faint);
+  color:var(--muted);background:transparent;
+}
+.btn-ghost:hover{border-color:var(--pulse);color:var(--pulse);}
+
+/* SIGNAL PANEL */
+.signal-panel{display:flex;flex-direction:column;gap:0;}
+.signal-item{
+  border-top:1px solid var(--border);
+  padding:1.2rem 0;
+}
+.signal-item:last-child{border-bottom:1px solid var(--border);}
+.signal-val{
+  font-family:var(--serif);font-size:2.6rem;font-weight:300;
+  color:var(--star);line-height:1;margin-bottom:4px;
+}
+.signal-val span{font-size:1.4rem;color:var(--nebula);}
+.signal-label{font-size:11px;font-weight:400;letter-spacing:0.12em;text-transform:uppercase;color:var(--faint);}
+
+/* BADGE CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:1.6rem;}
+.chip{
+  font-size:11px;letter-spacing:0.08em;text-transform:uppercase;
+  padding:4px 12px;border-radius:20px;
+  border:1px solid;font-weight:400;
+}
+.chip-purple{border-color:var(--nebula-dim);color:var(--nebula);}
+.chip-blue{border-color:var(--pulse-dim);color:var(--pulse);}
+.chip-teal{border-color:rgba(45,212,191,0.25);color:var(--teal);}
+
+/* SECTION WRAPPER */
+.wrap{max-width:1000px;margin:0 auto;padding:5rem 3rem;}
+.sec-divider{border:none;border-top:1px solid var(--border);max-width:1000px;margin:0 auto 0;}
+
+/* SECTION HEAD */
+.sec-head{display:flex;align-items:center;gap:1.2rem;margin-bottom:3rem;}
+.sec-num{font-size:11px;font-weight:400;letter-spacing:0.15em;color:var(--faint);text-transform:uppercase;}
+.sec-head h2{font-family:var(--serif);font-size:2rem;font-weight:300;color:var(--star);}
+.sec-line{flex:1;height:1px;background:var(--border);}
+
+/* RESEARCH ENTRIES */
+.r-item{display:grid;grid-template-columns:150px 1fr;gap:2.5rem;padding:2rem 0;border-bottom:1px solid var(--border);}
+.r-item:first-child{border-top:1px solid var(--border);}
+.r-period{font-size:11.5px;color:var(--faint);padding-top:4px;letter-spacing:0.04em;}
+.r-title{font-family:var(--serif);font-size:1.15rem;font-weight:400;color:var(--star);margin-bottom:6px;line-height:1.35;}
+.r-where{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--pulse);margin-bottom:10px;font-weight:400;}
+.r-desc{font-size:13.5px;color:var(--muted);line-height:1.8;}
+
+/* PUBS */
+.p-item{display:grid;grid-template-columns:28px 1fr;gap:1.5rem;padding:1.6rem 0;border-bottom:1px solid var(--border);align-items:start;}
+.p-item:first-child{border-top:1px solid var(--border);}
+.p-num{font-family:var(--serif);font-size:1.1rem;font-style:italic;color:var(--nebula);padding-top:3px;}
+.p-title{font-weight:500;font-size:14px;color:var(--star);margin-bottom:5px;line-height:1.5;}
+.p-meta{font-size:12.5px;color:var(--muted);}
+.badge-review{
+  display:inline-block;font-size:10px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;
+  background:rgba(45,212,191,0.1);border:1px solid rgba(45,212,191,0.3);color:var(--teal);
+  padding:2px 8px;border-radius:20px;margin-left:8px;
+}
+
+/* CONF LIST */
+.conf-item{
+  padding:1rem 0 1rem 1.2rem;
+  border-left:1px solid var(--pulse-dim);
+  border-bottom:1px solid var(--border);
+  font-size:13px;color:var(--muted);
+}
+.conf-item:first-child{border-top:1px solid var(--border);}
+.conf-type{font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--pulse);margin-bottom:3px;}
+
+/* SKILLS */
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;}
+.sg-title{font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--faint);margin-bottom:10px;font-weight:400;}
+.skill-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.skill-tag{font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--border);padding:4px 11px;border-radius:2px;}
+
+/* AWARDS */
+.aw-item{display:grid;grid-template-columns:130px 1fr;gap:2rem;padding:1.5rem 0;border-bottom:1px solid var(--border);}
+.aw-item:first-child{border-top:1px solid var(--border);}
+.aw-year{font-size:11.5px;color:var(--faint);padding-top:3px;}
+.aw-name{font-weight:500;font-size:14px;color:var(--star);margin-bottom:4px;}
+.aw-org{font-size:12.5px;color:var(--muted);}
+
+/* CONTACT */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start;}
+.contact-grid p{font-size:14.5px;color:var(--muted);line-height:1.85;margin-bottom:1.2rem;}
+.clink{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--muted);text-decoration:none;padding:10px 0;border-bottom:1px solid var(--border);transition:color 0.2s;}
+.clink:first-child{border-top:1px solid var(--border);}
+.clink:hover{color:var(--pulse);}
+.clink-ico{width:34px;height:34px;border-radius:2px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--pulse);flex-shrink:0;}
+
+/* FOOTER */
+footer{max-width:1000px;margin:0 auto;padding:2rem 3rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--faint);letter-spacing:0.06em;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.hero>*{animation:fadeUp 0.8s ease both;}
+.hero>*:nth-child(2){animation-delay:0.12s;}
+
+/* RESPONSIVE */
+@media(max-width:720px){
+  nav{padding:0 1.5rem;}
+  .nav-links{display:none;}
+  .hero,.wrap{padding-left:1.5rem;padding-right:1.5rem;}
+  .hero{grid-template-columns:1fr;padding-top:100px;}
+  .signal-panel{flex-direction:row;flex-wrap:wrap;gap:0;}
+  .signal-item{flex:1;min-width:120px;}
+  .r-item,.aw-item{grid-template-columns:1fr;gap:0.5rem;}
+  .contact-grid{grid-template-columns:1fr;}
+  footer{flex-direction:column;gap:6px;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<nav>
+  <a href="#" class="nav-name">Rashika<span> Rai</span></a>
+  <ul class="nav-links">
+    <li><a href="#research">Research</a></li>
+    <li><a href="#publications">Publications</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#awards">Awards</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<section style="min-height:100vh;display:flex;align-items:center;">
+<div class="hero">
+  <div>
+    <p class="hero-eyebrow">Computational Astrophysics</p>
+    <h1>Rashika <em>Rai</em></h1>
+    <p class="hero-sub">Decoding the universe, one signal at a time.</p>
+    <p class="hero-bio">Final-year B.Sc. (Hons.) Physics student at the University of Delhi, working at the intersection of gravitational-wave astrophysics, deep learning, and computational cosmology. Ranked first in department (2022–2025). First author of a manuscript under review at <em>Astronomy and Computing</em>.</p>
+    <div class="hero-links">
+      <a href="mailto:rashika.rai2004@gmail.com" class="btn btn-primary">Contact me</a>
+      <a href="https://linkedin.com/in/rashika-rai-4392b926a/" target="_blank" class="btn btn-ghost">LinkedIn</a>
+      <a href="https://github.com/Rashika0612" target="_blank" class="btn btn-ghost">GitHub</a>
+    </div>
+    <div class="chips">
+      <span class="chip chip-purple">Gravitational Waves</span>
+      <span class="chip chip-blue">Deep Learning</span>
+      <span class="chip chip-teal">Cosmology</span>
+      <span class="chip chip-purple">QGP Physics</span>
+      <span class="chip chip-blue">Solar Physics</span>
+    </div>
+  </div>
+
+  <div class="signal-panel">
+    <div class="signal-item">
+      <div class="signal-val">3<span>+</span></div>
+      <div class="signal-label">Publications</div>
+    </div>
+    <div class="signal-item">
+      <div class="signal-val">5<span>+</span></div>
+      <div class="signal-label">Conference Presentations</div>
+    </div>
+    <div class="signal-item">
+      <div class="signal-val">#<span>1</span></div>
+      <div class="signal-label">Dept. Rank, DU</div>
+    </div>
+    <div class="signal-item">
+      <div class="signal-val">Top<span>40</span></div>
+      <div class="signal-label">IUCAA MMA Workshop</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- RESEARCH -->
+<hr class="sec-divider">
+<div class="wrap" id="research">
+  <div class="sec-head">
+    <span class="sec-num">01</span>
+    <h2>Research Experience</h2>
+    <div class="sec-line"></div>
+  </div>
+
+  <div>
+    <div class="r-item">
+      <div class="r-period">Aug 2025 – Apr 2026</div>
+      <div>
+        <div class="r-title">CASPER: Hybrid AI Model for Gravitational Wave Detection</div>
+        <div class="r-where">Shaheed Rajguru College, DU · Dr. Rashmi Verma</div>
+        <p class="r-desc">Developed an end-to-end residual CNN pipeline for gravitational-wave detection using real GWOSC strain data without synthetic augmentation. Applied FastSHAP attribution mapping to recover chirp morphology and interpret model decisions; incorporated focal loss and Platt calibration for improved low-SNR robustness. Bachelor's thesis project.</p>
+      </div>
+    </div>
+    <div class="r-item">
+      <div class="r-period">Jan 2025 – Present</div>
+      <div>
+        <div class="r-title">Thermodynamic Evolution of Quark-Gluon Plasma in the Early Universe</div>
+        <div class="r-where">Hansraj College, DU · Research Trainee</div>
+        <p class="r-desc">Modelled the time evolution of energy density of QGP using multiple thermodynamic frameworks and developed a computational framework for QGP transition dynamics using time-dependent free energy. First-authored paper presented orally at the 69th DAE Symposium on Nuclear Physics (Dec 2025) and at an international conference on gravitation and cosmology.</p>
+      </div>
+    </div>
+    <div class="r-item">
+      <div class="r-period">Sep 2025 – Present</div>
+      <div>
+        <div class="r-title">CME Interaction and Geoimpact Analysis</div>
+        <div class="r-where">University of Iowa &amp; University of Delhi · Dr. Soni, Dr. Luthra</div>
+        <p class="r-desc">Analysing two interacting CMEs of near-equal flare magnitude; studying solar wind–magnetosphere coupling using GCS fitting and NASA CCMC model simulations.</p>
+      </div>
+    </div>
+    <div class="r-item">
+      <div class="r-period">Jun – Jul 2025</div>
+      <div>
+        <div class="r-title">High-Altitude Balloon Trajectory Simulation</div>
+        <div class="r-where">Indian Institute of Astrophysics · Dr. Rekhesh Mohan</div>
+        <p class="r-desc">Developed an offline simulation tool integrating NOAA atmospheric wind data and live GPS tracking to predict balloon landing sites with real-time map visualisations.</p>
+      </div>
+    </div>
+    <div class="r-item">
+      <div class="r-period">Jan 2023 – Aug 2024</div>
+      <div>
+        <div class="r-title">Strange Quark Matter in Effective Magnetic Field</div>
+        <div class="r-where">Hansraj College, DU · Research Trainee</div>
+        <p class="r-desc">Implemented Python ODE solvers to model thermodynamic potentials of strange quark matter under strong magnetic fields. Contributed to a statistical model with neutron star applications. Co-authored proceedings at the 67th DAE Symposium on Nuclear Physics (Dec 2023).</p>
+      </div>
+    </div>
+    <div class="r-item">
+      <div class="r-period">May 2023 – Aug 2025</div>
+      <div>
+        <div class="r-title">Solar Physics Projects</div>
+        <div class="r-where">Polish Academy of Sciences &amp; Physical Research Laboratory</div>
+        <p class="r-desc">Computed the Neupert constant by correlating flare plasma parameters with soft/hard X-ray differential responses (PAS, 2024–2025). Performed solar image analysis with Astropy and OpenCV to identify activity drivers of Solar Cycle 25 and prototyped an automated detection pipeline (PRL, 2023–2024).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PUBLICATIONS -->
+<hr class="sec-divider">
+<div class="wrap" id="publications">
+  <div class="sec-head">
+    <span class="sec-num">02</span>
+    <h2>Publications &amp; Presentations</h2>
+    <div class="sec-line"></div>
+  </div>
+
+  <div style="margin-bottom:3rem;">
+    <div class="p-item">
+      <div class="p-num">1</div>
+      <div>
+        <div class="p-title">CASPER: Interpretable ResNet-based Classifier with FastSHAP Explainer for Gravitational Wave Detection<span class="badge-review">Under Review</span></div>
+        <div class="p-meta"><strong style="color:var(--star);font-weight:500;">Rashika Rai et al.</strong> — Submitted to <em>Astronomy and Computing</em></div>
+      </div>
+    </div>
+    <div class="p-item">
+      <div class="p-num">2</div>
+      <div>
+        <div class="p-title">QGP Expansion at Early Universe using Time Dependent Free Energy</div>
+        <div class="p-meta"><strong style="color:var(--star);font-weight:500;">Rashika Rai et al.</strong> — Proceedings of the 69th DAE Symposium on Nuclear Physics, 2025</div>
+      </div>
+    </div>
+    <div class="p-item">
+      <div class="p-num">3</div>
+      <div>
+        <div class="p-title">Study of Strange Quark Matter in Effective Magnetic Field</div>
+        <div class="p-meta">Co-author — Proceedings of the 67th DAE Symposium on Nuclear Physics, 2023</div>
+      </div>
+    </div>
+  </div>
+
+  <p style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--faint);margin-bottom:1rem;font-weight:400;">Selected Conference Presentations</p>
+  <div>
+    <div class="conf-item">
+      <div class="conf-type">Oral</div>
+      "Thermodynamic Evolution of QGP at Finite Baryon Density" · International Conference on Gravitation, Cosmology, Astrophysics, and Space Sciences (2025)
+    </div>
+    <div class="conf-item">
+      <div class="conf-type">Poster</div>
+      Study of Strange Quark Star in Magnetic Field · 3rd International Conference on Advance Interdisciplinary Research (2024)
+    </div>
+    <div class="conf-item">
+      <div class="conf-type">Oral</div>
+      Strange Quark Matter &amp; Magnetic Field · 1st International Conference on Emerging Trends in STEM &amp; Health Agri Sciences (2023)
+    </div>
+    <div class="conf-item">
+      <div class="conf-type">Poster</div>
+      Strange Quark Star in Magnetic Field · 28th International Conference on Nuclear Tracks and Radiation Measurements (2023)
+    </div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<hr class="sec-divider">
+<div class="wrap" id="skills">
+  <div class="sec-head">
+    <span class="sec-num">03</span>
+    <h2>Technical Skills</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="skills-grid">
+    <div>
+      <div class="sg-title">Programming</div>
+      <div class="skill-tags"><span class="skill-tag">Python</span><span class="skill-tag">C++</span><span class="skill-tag">Scilab</span></div>
+    </div>
+    <div>
+      <div class="sg-title">Machine Learning</div>
+      <div class="skill-tags"><span class="skill-tag">PyTorch</span><span class="skill-tag">CNNs / ResNets</span><span class="skill-tag">FastSHAP</span><span class="skill-tag">Model Explainability</span></div>
+    </div>
+    <div>
+      <div class="sg-title">Scientific Computing</div>
+      <div class="skill-tags"><span class="skill-tag">NumPy</span><span class="skill-tag">SciPy</span><span class="skill-tag">Astropy</span><span class="skill-tag">Matplotlib</span><span class="skill-tag">OpenCV</span></div>
+    </div>
+    <div>
+      <div class="sg-title">Methods</div>
+      <div class="skill-tags"><span class="skill-tag">ODE/PDE Solving</span><span class="skill-tag">Signal Processing</span><span class="skill-tag">Spectral Analysis</span><span class="skill-tag">LIGO/GWOSC Data</span></div>
+    </div>
+    <div>
+      <div class="sg-title">Tools &amp; Other</div>
+      <div class="skill-tags"><span class="skill-tag">FlutterFlow</span><span class="skill-tag">Technical Writing</span><span class="skill-tag">Public Speaking</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- AWARDS -->
+<hr class="sec-divider">
+<div class="wrap" id="awards">
+  <div class="sec-head">
+    <span class="sec-num">04</span>
+    <h2>Awards &amp; Recognition</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div>
+    <div class="aw-item">
+      <div class="aw-year">Dec 2025</div>
+      <div>
+        <div class="aw-name">Top-40 National Selection — Hands-On Workshop on Multi-Messenger Astronomy</div>
+        <div class="aw-org">IUCAA Pune · Selected from undergraduate, PG and PhD applicants across India. Travel supported.</div>
+      </div>
+    </div>
+    <div class="aw-item">
+      <div class="aw-year">2023–24</div>
+      <div>
+        <div class="aw-name">Meritorious Award — University of Delhi Merit Scholarship</div>
+        <div class="aw-org">University of Delhi · Awarded for ranking first in college batch</div>
+      </div>
+    </div>
+    <div class="aw-item">
+      <div class="aw-year">2024</div>
+      <div>
+        <div class="aw-name">Bronze Honour — International Astronomy and Astrophysics Competition</div>
+        <div class="aw-org">IAAC · International Astronomical Union</div>
+      </div>
+    </div>
+    <div class="aw-item">
+      <div class="aw-year">2024</div>
+      <div>
+        <div class="aw-name">5th Shaw Astronomy for Education Workshop</div>
+        <div class="aw-org">International Astronomical Union</div>
+      </div>
+    </div>
+    <div class="aw-item">
+      <div class="aw-year">Jun–Jul 2024</div>
+      <div>
+        <div class="aw-name">One-Month Astronomy Bootcamp</div>
+        <div class="aw-org">Nehru Planetarium, Ministry of Culture</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<hr class="sec-divider">
+<div class="wrap" id="contact">
+  <div class="sec-head">
+    <span class="sec-num">05</span>
+    <h2>Contact</h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="contact-grid">
+    <div>
+      <p>I'm always happy to discuss gravitational-wave physics, deep learning for astrophysics, or potential research collaborations. Feel free to reach out.</p>
+      <p style="font-size:12.5px;color:var(--faint);">University of Delhi · Ghaziabad, India</p>
+    </div>
+    <div>
+      <a href="mailto:rashika.rai2004@gmail.com" class="clink">
+        <div class="clink-ico">✉</div>rashika.rai2004@gmail.com
+      </a>
+      <a href="https://linkedin.com/in/rashika-rai-4392b926a/" target="_blank" class="clink">
+        <div class="clink-ico">in</div>linkedin.com/in/rashika-rai-4392b926a
+      </a>
+      <a href="https://github.com/Rashika0612" target="_blank" class="clink">
+        <div class="clink-ico">&lt;/&gt;</div>github.com/Rashika0612
+      </a>
+      <a href="tel:+918076872093" class="clink">
+        <div class="clink-ico">☎</div>+91 80768 72093
+      </a>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <span>Rashika Rai &nbsp;·&nbsp; Astrophysicist &amp; Researcher</span>
+  <span>University of Delhi · 2026</span>
+</footer>
+
+<script>
+(function(){
+  var c=document.getElementById('stars');
+  var ctx=c.getContext('2d');
+  var W,H,stars=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  function mkStars(){
+    stars=[];
+    var n=Math.floor((W*H)/4000);
+    for(var i=0;i<n;i++){
+      stars.push({
+        x:Math.random()*W,y:Math.random()*H,
+        r:Math.random()*1.2+0.1,
+        o:Math.random()*0.7+0.15,
+        s:Math.random()*0.003+0.001,
+        p:Math.random()*Math.PI*2
+      });
+    }
+  }
+  var t=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    t+=0.016;
+    for(var i=0;i<stars.length;i++){
+      var s=stars[i];
+      var tw=s.o*(0.6+0.4*Math.sin(t*s.s*200+s.p));
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(220,230,255,'+tw+')';
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  resize();mkStars();draw();
+  window.addEventListener('resize',function(){resize();mkStars();});
+})();
+</script>
+</body>
+</html>
